@@ -1,0 +1,46 @@
+# VCS / secrets
+.git
+.env
+.env.*
+!.env.example
+auth.json
+
+# Built or installed inside the image
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+bootstrap/cache/*.php
+
+# Local data and runtime junk
+database/*.sqlite*
+storage/debugbar
+storage/pail
+storage/logs/*
+storage/app/private/*
+storage/app/public/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing
+
+# Dev only
+tests
+phpunit.xml
+.phpunit.*
+.github
+.idea
+.ai
+.claude
+.cursor
+.junie
+.mcp.json
+boost.json
+AGENTS.md
+CLAUDE.md
+POLISHING.md
+deploy
+Dockerfile
+.dockerignore
+**/.DS_Store

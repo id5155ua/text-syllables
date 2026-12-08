@@ -1,0 +1,23 @@
+# /opt/apps/syllables/compose.yaml on the server.
+# Image is shipped by deploy/deploy.sh (docker save | ssh docker load).
+# No `ports:` — reachable only from the `edge` network (cloudflared).
+name: syllables
+
+services:
+  app:
+    image: syllables:${TAG:-latest}
+    container_name: syllables
+    env_file: app.env
+    restart: unless-stopped
+    volumes:
+      - storage:/var/www/html/storage
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    networks: [edge]
+
+volumes:
+  storage:
+
+networks:
+  edge:
+    external: true
