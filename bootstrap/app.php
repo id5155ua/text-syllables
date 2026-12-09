@@ -12,8 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Behind Cloudflare Tunnel: the app container is reachable only from the
-        // internal `edge` Docker network, so trusting any proxy is safe here.
+        // Behind host nginx: the container is published on 127.0.0.1 only and
+        // nginx accepts only Cloudflare (Authenticated Origin Pulls), so trusting
+        // any proxy is safe here.
         $middleware->trustProxies(at: '*');
 
         $middleware->web(append: [

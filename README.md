@@ -85,7 +85,7 @@ app/
   Http/Middleware/SetLocale.php
 resources/views/pages/
   texts/                  # Livewire single-file pages: index, create, show (reader), edit (syllable editor)
-deploy/                   # example self-hosting setup (Docker + Cloudflare Tunnel)
+deploy/                   # example self-hosting setup (Docker + host nginx + Cloudflare)
 tests/                    # Unit (syllabifiers, DTO) and Feature (pages, policy, auth, locale)
 ```
 
@@ -100,14 +100,14 @@ tests/                    # Unit (syllabifiers, DTO) and Feature (pages, policy,
 
 `Dockerfile` builds a production image (nginx + php-fpm, port `8080`, SQLite in the `storage` volume). On start it runs migrations and caches config.
 
-`deploy/` is an example setup for one server behind Cloudflare Tunnel:
+`deploy/` is an example setup for one server: the container listens on `127.0.0.1:8003`, host nginx terminates TLS and accepts only Cloudflare (proxied DNS record + Authenticated Origin Pulls). The app also joins an external Docker network `edge`; create it once with `docker network create edge`.
 
 ```bash
 cp deploy/deploy.env.example deploy/deploy.env   # set DEPLOY_HOST (ssh host)
 deploy/deploy.sh                                 # test → build → ship over ssh → release with rollback
 ```
 
-See the comments in `deploy/syllables/*.sh` and `deploy/*/compose.yaml` for server preparation and backups.
+See the comments in `deploy/syllables/*.sh` and `deploy/syllables/compose.yaml` for server preparation and backups.
 
 ## Roadmap
 
