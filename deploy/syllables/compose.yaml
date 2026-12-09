@@ -11,6 +11,8 @@ services:
     env_file: app.env
     environment:
       NIGHTWATCH_INGEST_URI: nightwatch:2407
+      # Release label in Nightwatch = image tag (TAG is written to .env by release.sh).
+      NIGHTWATCH_DEPLOY: ${TAG:-unknown}
     restart: unless-stopped
     ports:
       - "127.0.0.1:8003:8080"

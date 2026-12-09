@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local machine → server: test → build (linux/amd64) → ship over ssh → release (backup, up --wait, rollback).
+# Local machine → server: test → build (linux/amd64) → ship over ssh → sync compose.yaml → release (backup, up --wait, rollback).
 # Usage: deploy/deploy.sh [--skip-tests]
 # Config: deploy/deploy.env (git-ignored, see deploy/deploy.env.example) or environment variables.
 set -euo pipefail
@@ -22,4 +22,6 @@ find storage/framework/views -mindepth 1 ! -name .gitignore -delete
 
 docker buildx build --platform linux/amd64 -t "syllables:$TAG" --load .
 docker save "syllables:$TAG" | gzip | ssh "$HOST" 'gunzip | docker load'
+# the repo is the source of truth for the server compose file
+scp -q deploy/syllables/compose.yaml "$HOST:$DIR/compose.yaml"
 ssh "$HOST" "bash -s -- '$DIR' '$TAG'" < deploy/syllables/release.sh

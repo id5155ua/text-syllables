@@ -3,11 +3,14 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Nightwatch\Facades\Nightwatch;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -30,6 +33,19 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureNightwatch();
+    }
+
+    /**
+     * Keep the Docker healthcheck (`GET /up`) out of Nightwatch.
+     *
+     * The built-in health route has no middleware group, so `Sample::never()`
+     * cannot be attached to it. The route dispatches `DiagnosingHealth`, and the
+     * sampling decision is applied when the trace ends.
+     */
+    protected function configureNightwatch(): void
+    {
+        Event::listen(DiagnosingHealth::class, fn () => Nightwatch::dontSample());
     }
 
     /**
