@@ -1,6 +1,7 @@
 # /opt/apps/syllables/compose.yaml on the server.
 # Image is shipped by deploy/deploy.sh (docker save | ssh docker load).
-# No `ports:` — reachable only from the `edge` network (cloudflared).
+# Published on 127.0.0.1 only: host nginx (TLS + Cloudflare Authenticated Origin Pulls)
+# proxies the public hostname -> 127.0.0.1:8003. No public ports.
 name: syllables
 
 services:
@@ -8,12 +9,33 @@ services:
     image: syllables:${TAG:-latest}
     container_name: syllables
     env_file: app.env
+    environment:
+      NIGHTWATCH_INGEST_URI: nightwatch:2407
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:8003:8080"
     volumes:
       - storage:/var/www/html/storage
     security_opt: [no-new-privileges:true]
     mem_limit: 512m
-    networks: [edge]
+    networks: [edge, internal]
+
+  # Laravel Nightwatch agent (sidecar). Listens on 0.0.0.0:2407 inside the
+  # `internal` network only (image default). Token: nightwatch.env (chmod 600).
+  nightwatch:
+    image: laravelphp/nightwatch-agent:v1
+    container_name: syllables-nightwatch
+    env_file: nightwatch.env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "php", "nightwatch-status"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    networks: [internal]
 
 volumes:
   storage:
@@ -21,3 +43,4 @@ volumes:
 networks:
   edge:
     external: true
+  internal: {}

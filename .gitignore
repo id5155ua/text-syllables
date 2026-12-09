@@ -29,4 +29,5 @@ yarn-error.log
 # local deploy config
 /deploy/deploy.env
 /deploy/syllables/app.env
+/deploy/syllables/nightwatch.env
 /deploy/edge/.env
